@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Klokkijken - 100 vragen</title>
+<style>
+body { margin:0; background:#f3f6fa; color:#172033; font-family:Arial,sans-serif; }
+main { max-width:760px; margin:auto; padding:14px; }
+.card { background:#fff; border-radius:22px; padding:18px; box-shadow:0 4px 18px rgba(0,0,0,.08); }
+h1 { text-align:center; margin:0; font-size:30px; }
+.sub { text-align:center; color:#667085; margin:5px 0 20px; }
+.top { display:flex; justify-content:space-between; font-weight:700; }
+.progress { height:10px; background:#e7ebf0; border-radius:10px; margin:12px 0 20px; }
+.bar { height:100%; width:1%; background:#e45757; }
+.clock { width:290px; height:290px; border:5px solid #172033; border-radius:50%; margin:0 auto 18px; position:relative; background:#fff; }
+.num { position:absolute; width:30px; height:30px; line-height:30px; text-align:center; font-size:20px; font-weight:bold; }
+.n12 { left:calc(50% - 15px); top:4px; } .n1{right:25%;top:10%} .n2{right:9%;top:25%}
+.n3{right:3px;top:calc(50% - 15px)} .n4{right:9%;bottom:25%} .n5{right:25%;bottom:10%}
+.n6{left:calc(50% - 15px);bottom:4px} .n7{left:25%;bottom:10%} .n8{left:9%;bottom:25%}
+.n9{left:3px;top:calc(50% - 15px)} .n10{left:9%;top:25%} .n11{left:25%;top:10%}
+.hand { position:absolute; left:50%; top:50%; transform-origin:50% 100%; border-radius:8px; }
+.hour { width:9px; height:75px; background:#172033; margin-left:-4.5px; margin-top:-75px; }
+.minute { width:6px; height:105px; background:#e45757; margin-left:-3px; margin-top:-105px; }
+.pin { position:absolute; left:50%; top:50%; width:14px; height:14px; margin:-7px; border-radius:50%; background:#e45757; }
+.ask { text-align:center; font-size:23px; font-weight:700; margin:8px 0 15px; }
+.options { display:grid; gap:11px; }
+.option { width:100%; min-height:58px; border:2px solid #d7dde6; background:#fff; border-radius:14px; font-size:19px; font-weight:700; cursor:pointer; }
+.option.correct { background:#eaf7ed; border-color:#2f9e44; }
+.option.wrong { background:#fff0ef; border-color:#d94841; }
+.feedback { text-align:center; min-height:30px; margin-top:12px; font-weight:700; }
+.hidden { display:none; }
+.result { text-align:center; }
+.score { font-size:56px; font-weight:800; margin:12px; }
+.restart { border:0; border-radius:13px; padding:14px 24px; background:#172033; color:#fff; font-weight:700; font-size:17px; }
+@media(max-width:500px) {
+  .card{padding:14px}
+  .clock{width:250px;height:250px}
+  .hour{height:64px;margin-top:-64px}
+  .minute{height:92px;margin-top:-92px}
+}
+</style>
+</head>
+<body>
+<main><div class="card">
+
+<div id="test">
+<h1>🕐 Klokkijken</h1>
+<div class="sub">100 vragen • hele uren en halve uren</div>
+<div class="top"><span id="counter">Vraag 1 van 100</span><span id="score">Score: 0</span></div>
+<div class="progress"><div id="bar" class="bar"></div></div>
+
+<div class="clock">
+<div class="num n12">12</div><div class="num n1">1</div><div class="num n2">2</div><div class="num n3">3</div>
+<div class="num n4">4</div><div class="num n5">5</div><div class="num n6">6</div><div class="num n7">7</div>
+<div class="num n8">8</div><div class="num n9">9</div><div class="num n10">10</div><div class="num n11">11</div>
+<div id="hour" class="hand hour"></div><div id="minute" class="hand minute"></div><div class="pin"></div>
+</div>
+
+<div class="ask">Hoe laat is het?</div>
+
+<!-- De antwoordknoppen bestaan ALTIJD in de HTML -->
+<div class="options">
+<button id="a0" class="option" type="button">Antwoord 1</button>
+<button id="a1" class="option" type="button">Antwoord 2</button>
+<button id="a2" class="option" type="button">Antwoord 3</button>
+</div>
+<div id="feedback" class="feedback"></div>
+</div>
+
+<div id="result" class="result hidden">
+<h1>🎉 Klaar!</h1>
+<div id="final" class="score">0 / 100</div>
+<div id="message"></div>
+<p>Je kunt de toets zo vaak opnieuw maken als je wilt.</p>
+<button id="restart" class="restart" type="button">Opnieuw beginnen</button>
+</div>
+
+</div></main>
+
+<script>
+const QUESTIONS = [{"h": 10, "m": 30, "correct": "half 11", "options": ["half 11", "10 uur", "half 10"]}, {"h": 10, "m": 0, "correct": "10 uur", "options": ["half 10", "10 uur", "11 uur"]}, {"h": 3, "m": 0, "correct": "3 uur", "options": ["4 uur", "3 uur", "half 3"]}, {"h": 10, "m": 0, "correct": "10 uur", "options": ["10 uur", "half 10", "11 uur"]}, {"h": 3, "m": 0, "correct": "3 uur", "options": ["3 uur", "4 uur", "half 3"]}, {"h": 1, "m": 30, "correct": "half 2", "options": ["1 uur", "half 1", "half 2"]}, {"h": 2, "m": 0, "correct": "2 uur", "options": ["3 uur", "half 2", "2 uur"]}, {"h": 2, "m": 0, "correct": "2 uur", "options": ["half 2", "2 uur", "3 uur"]}, {"h": 11, "m": 30, "correct": "half 12", "options": ["half 12", "11 uur", "half 11"]}, {"h": 1, "m": 30, "correct": "half 2", "options": ["half 1", "1 uur", "half 2"]}, {"h": 11, "m": 0, "correct": "11 uur", "options": ["half 11", "12 uur", "11 uur"]}, {"h": 5, "m": 30, "correct": "half 6", "options": ["half 5", "5 uur", "half 6"]}, {"h": 8, "m": 30, "correct": "half 9", "options": ["8 uur", "half 9", "half 8"]}, {"h": 3, "m": 30, "correct": "half 4", "options": ["3 uur", "half 4", "half 3"]}, {"h": 10, "m": 0, "correct": "10 uur", "options": ["half 10", "11 uur", "10 uur"]}, {"h": 11, "m": 30, "correct": "half 12", "options": ["half 11", "half 12", "11 uur"]}, {"h": 9, "m": 30, "correct": "half 10", "options": ["half 9", "9 uur", "half 10"]}, {"h": 12, "m": 30, "correct": "half 1", "options": ["half 12", "half 1", "12 uur"]}, {"h": 6, "m": 30, "correct": "half 7", "options": ["6 uur", "half 7", "half 6"]}, {"h": 5, "m": 30, "correct": "half 6", "options": ["5 uur", "half 6", "half 5"]}, {"h": 4, "m": 0, "correct": "4 uur", "options": ["half 4", "4 uur", "5 uur"]}, {"h": 6, "m": 0, "correct": "6 uur", "options": ["half 6", "7 uur", "6 uur"]}, {"h": 1, "m": 30, "correct": "half 2", "options": ["1 uur", "half 2", "half 1"]}, {"h": 2, "m": 30, "correct": "half 3", "options": ["half 2", "2 uur", "half 3"]}, {"h": 5, "m": 30, "correct": "half 6", "options": ["half 6", "half 5", "5 uur"]}, {"h": 8, "m": 30, "correct": "half 9", "options": ["half 9", "8 uur", "half 8"]}, {"h": 10, "m": 30, "correct": "half 11", "options": ["10 uur", "half 11", "half 10"]}, {"h": 11, "m": 0, "correct": "11 uur", "options": ["11 uur", "half 11", "12 uur"]}, {"h": 7, "m": 0, "correct": "7 uur", "options": ["7 uur", "half 7", "8 uur"]}, {"h": 1, "m": 0, "correct": "1 uur", "options": ["2 uur", "half 1", "1 uur"]}, {"h": 12, "m": 0, "correct": "12 uur", "options": ["12 uur", "1 uur", "half 12"]}, {"h": 2, "m": 0, "correct": "2 uur", "options": ["2 uur", "3 uur", "half 2"]}, {"h": 5, "m": 0, "correct": "5 uur", "options": ["6 uur", "5 uur", "half 5"]}, {"h": 4, "m": 30, "correct": "half 5", "options": ["half 4", "half 5", "4 uur"]}, {"h": 6, "m": 0, "correct": "6 uur", "options": ["6 uur", "7 uur", "half 6"]}, {"h": 11, "m": 30, "correct": "half 12", "options": ["half 12", "11 uur", "half 11"]}, {"h": 6, "m": 30, "correct": "half 7", "options": ["half 6", "6 uur", "half 7"]}, {"h": 3, "m": 30, "correct": "half 4", "options": ["3 uur", "half 4", "half 3"]}, {"h": 10, "m": 30, "correct": "half 11", "options": ["10 uur", "half 10", "half 11"]}, {"h": 4, "m": 30, "correct": "half 5", "options": ["half 4", "half 5", "4 uur"]}, {"h": 5, "m": 0, "correct": "5 uur", "options": ["6 uur", "5 uur", "half 5"]}, {"h": 11, "m": 0, "correct": "11 uur", "options": ["12 uur", "11 uur", "half 11"]}, {"h": 12, "m": 0, "correct": "12 uur", "options": ["12 uur", "1 uur", "half 12"]}, {"h": 8, "m": 30, "correct": "half 9", "options": ["half 9", "half 8", "8 uur"]}, {"h": 4, "m": 0, "correct": "4 uur", "options": ["4 uur", "half 4", "5 uur"]}, {"h": 3, "m": 0, "correct": "3 uur", "options": ["3 uur", "4 uur", "half 3"]}, {"h": 1, "m": 0, "correct": "1 uur", "options": ["half 1", "1 uur", "2 uur"]}, {"h": 8, "m": 0, "correct": "8 uur", "options": ["8 uur", "9 uur", "half 8"]}, {"h": 12, "m": 0, "correct": "12 uur", "options": ["12 uur", "half 12", "1 uur"]}, {"h": 6, "m": 30, "correct": "half 7", "options": ["half 6", "6 uur", "half 7"]}, {"h": 1, "m": 0, "correct": "1 uur", "options": ["1 uur", "half 1", "2 uur"]}, {"h": 6, "m": 0, "correct": "6 uur", "options": ["half 6", "6 uur", "7 uur"]}, {"h": 2, "m": 30, "correct": "half 3", "options": ["half 2", "half 3", "2 uur"]}, {"h": 7, "m": 30, "correct": "half 8", "options": ["7 uur", "half 7", "half 8"]}, {"h": 9, "m": 30, "correct": "half 10", "options": ["half 9", "half 10", "9 uur"]}, {"h": 12, "m": 30, "correct": "half 1", "options": ["half 12", "half 1", "12 uur"]}, {"h": 6, "m": 30, "correct": "half 7", "options": ["half 6", "6 uur", "half 7"]}, {"h": 7, "m": 0, "correct": "7 uur", "options": ["half 7", "8 uur", "7 uur"]}, {"h": 9, "m": 30, "correct": "half 10", "options": ["half 9", "9 uur", "half 10"]}, {"h": 8, "m": 30, "correct": "half 9", "options": ["8 uur", "half 8", "half 9"]}, {"h": 12, "m": 30, "correct": "half 1", "options": ["12 uur", "half 1", "half 12"]}, {"h": 11, "m": 30, "correct": "half 12", "options": ["half 12", "half 11", "11 uur"]}, {"h": 10, "m": 30, "correct": "half 11", "options": ["half 10", "10 uur", "half 11"]}, {"h": 12, "m": 30, "correct": "half 1", "options": ["half 12", "half 1", "12 uur"]}, {"h": 7, "m": 0, "correct": "7 uur", "options": ["8 uur", "7 uur", "half 7"]}, {"h": 3, "m": 30, "correct": "half 4", "options": ["half 3", "half 4", "3 uur"]}, {"h": 4, "m": 30, "correct": "half 5", "options": ["half 5", "half 4", "4 uur"]}, {"h": 7, "m": 0, "correct": "7 uur", "options": ["8 uur", "half 7", "7 uur"]}, {"h": 5, "m": 30, "correct": "half 6", "options": ["half 5", "half 6", "5 uur"]}, {"h": 4, "m": 0, "correct": "4 uur", "options": ["4 uur", "5 uur", "half 4"]}, {"h": 1, "m": 0, "correct": "1 uur", "options": ["1 uur", "half 1", "2 uur"]}, {"h": 6, "m": 0, "correct": "6 uur", "options": ["half 6", "7 uur", "6 uur"]}, {"h": 2, "m": 0, "correct": "2 uur", "options": ["half 2", "3 uur", "2 uur"]}, {"h": 9, "m": 0, "correct": "9 uur", "options": ["10 uur", "9 uur", "half 9"]}, {"h": 2, "m": 30, "correct": "half 3", "options": ["half 2", "2 uur", "half 3"]}, {"h": 7, "m": 30, "correct": "half 8", "options": ["half 8", "7 uur", "half 7"]}, {"h": 7, "m": 30, "correct": "half 8", "options": ["half 7", "7 uur", "half 8"]}, {"h": 4, "m": 30, "correct": "half 5", "options": ["4 uur", "half 5", "half 4"]}, {"h": 5, "m": 0, "correct": "5 uur", "options": ["5 uur", "6 uur", "half 5"]}, {"h": 1, "m": 30, "correct": "half 2", "options": ["1 uur", "half 1", "half 2"]}, {"h": 11, "m": 0, "correct": "11 uur", "options": ["half 11", "11 uur", "12 uur"]}, {"h": 9, "m": 0, "correct": "9 uur", "options": ["half 9", "10 uur", "9 uur"]}, {"h": 10, "m": 0, "correct": "10 uur", "options": ["half 10", "11 uur", "10 uur"]}, {"h": 2, "m": 30, "correct": "half 3", "options": ["half 2", "half 3", "2 uur"]}, {"h": 1, "m": 30, "correct": "half 2", "options": ["1 uur", "half 1", "half 2"]}, {"h": 1, "m": 0, "correct": "1 uur", "options": ["1 uur", "2 uur", "half 1"]}, {"h": 3, "m": 0, "correct": "3 uur", "options": ["half 3", "4 uur", "3 uur"]}, {"h": 3, "m": 30, "correct": "half 4", "options": ["half 3", "3 uur", "half 4"]}, {"h": 8, "m": 0, "correct": "8 uur", "options": ["9 uur", "half 8", "8 uur"]}, {"h": 5, "m": 0, "correct": "5 uur", "options": ["half 5", "6 uur", "5 uur"]}, {"h": 8, "m": 0, "correct": "8 uur", "options": ["half 8", "8 uur", "9 uur"]}, {"h": 9, "m": 30, "correct": "half 10", "options": ["9 uur", "half 9", "half 10"]}, {"h": 9, "m": 0, "correct": "9 uur", "options": ["9 uur", "10 uur", "half 9"]}, {"h": 12, "m": 0, "correct": "12 uur", "options": ["half 12", "1 uur", "12 uur"]}, {"h": 7, "m": 30, "correct": "half 8", "options": ["half 8", "half 7", "7 uur"]}, {"h": 2, "m": 0, "correct": "2 uur", "options": ["3 uur", "half 2", "2 uur"]}, {"h": 2, "m": 30, "correct": "half 3", "options": ["half 2", "2 uur", "half 3"]}, {"h": 8, "m": 0, "correct": "8 uur", "options": ["8 uur", "half 8", "9 uur"]}, {"h": 9, "m": 0, "correct": "9 uur", "options": ["half 9", "9 uur", "10 uur"]}, {"h": 4, "m": 0, "correct": "4 uur", "options": ["half 4", "4 uur", "5 uur"]}];
+let qlist=[];
+let current=0;
+let score=0;
+let locked=false;
+
+function shuffle(arr) {
+  for(let i=arr.length-1;i>0;i--) {
+    const j=Math.floor(Math.random()*(i+1));
+    const tmp=arr[i]; arr[i]=arr[j]; arr[j]=tmp;
+  }
+  return arr;
+}
+
+function clock(h,m) {
+  const hour=((h%12)+(m/60))*30;
+  const minute=m*6;
+  document.getElementById("hour").style.transform="translateX(-50%) rotate("+hour+"deg)";
+  document.getElementById("minute").style.transform="translateX(-50%) rotate("+minute+"deg)";
+}
+
+function start() {
+  qlist=shuffle(QUESTIONS.slice().map(function(q) {
+    return {h:q.h,m:q.m,correct:q.correct,options:shuffle(q.options.slice())};
+  }));
+  current=0; score=0;
+  document.getElementById("result").className="result hidden";
+  document.getElementById("test").className="";
+  showQuestion();
+}
+
+function showQuestion() {
+  locked=false;
+  const q=qlist[current];
+  document.getElementById("counter").textContent="Vraag "+(current+1)+" van 100";
+  document.getElementById("score").textContent="Score: "+score;
+  document.getElementById("bar").style.width=(current+1)+"%";
+  clock(q.h,q.m);
+  document.getElementById("feedback").textContent="";
+
+  for(let n=0;n<3;n++) {
+    const b=document.getElementById("a"+n);
+    b.textContent=q.options[n];
+    b.disabled=false;
+    b.className="option";
+  }
+}
+
+function choose(n) {
+  if(locked)return;
+  locked=true;
+  const q=qlist[current];
+  const buttons=[document.getElementById("a0"),document.getElementById("a1"),document.getElementById("a2")];
+  buttons.forEach(function(b){b.disabled=true;});
+  if(q.options[n]===q.correct) {
+    score++;
+    buttons[n].className="option correct";
+    document.getElementById("feedback").textContent="Goed gedaan! 🎉";
+  } else {
+    buttons[n].className="option wrong";
+    for(let k=0;k<3;k++) if(q.options[k]===q.correct) buttons[k].className="option correct";
+    document.getElementById("feedback").textContent="Bijna! Het goede antwoord is "+q.correct+".";
+  }
+  document.getElementById("score").textContent="Score: "+score;
+  setTimeout(function() {
+    current++;
+    if(current<100) showQuestion(); else finish();
+  },700);
+}
+
+document.getElementById("a0").onclick=function(){choose(0)};
+document.getElementById("a1").onclick=function(){choose(1)};
+document.getElementById("a2").onclick=function(){choose(2)};
+document.getElementById("restart").onclick=start;
+start();
+</script>
+</body>
+</html>
