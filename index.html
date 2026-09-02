@@ -1,416 +1,545 @@
 <!DOCTYPE html>
 <html lang="nl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Klokkijken met Noé</title>
-<style>
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  min-height: 100vh;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
-  background: linear-gradient(160deg, #fff8e8, #f4f8ff);
-  color: #243047;
-  text-align: center;
-}
-.wrap {
-  width: 100%;
-  max-width: 620px;
-  margin: 0 auto;
-  padding: 22px 16px 35px;
-}
-.card {
-  background: rgba(255,255,255,.96);
-  border-radius: 28px;
-  padding: 22px 18px 28px;
-  box-shadow: 0 12px 35px rgba(50,70,100,.13);
-}
-h1 { margin: 0 0 6px; font-size: 30px; }
-h2 { margin: 8px 0; font-size: 25px; }
-p { line-height: 1.45; }
-.version {
-  display: inline-block;
-  margin-top: 4px;
-  padding: 5px 10px;
-  border-radius: 999px;
-  background: #eef3ff;
-  color: #50638a;
-  font-size: 12px;
-  font-weight: 700;
-}
-.screen { display: none; }
-.screen.active { display: block; }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Klokkijken oefenen</title>
+  <style>
+    :root{
+      --navy:#25344f;
+      --cream:#fbf5ea;
+      --blue:#eef3ff;
+      --green:#48a868;
+      --red:#df5555;
+      --white:#ffffff;
+    }
 
-.start-text {
-  font-size: 18px;
-  margin: 14px 0 22px;
-}
-.big-emoji { font-size: 52px; margin: 6px 0; }
+    *{box-sizing:border-box}
 
-button {
-  border: 0;
-  border-radius: 18px;
-  font: inherit;
-  font-weight: 800;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  touch-action: manipulation;
-}
-.primary {
-  width: 100%;
-  padding: 17px 20px;
-  font-size: 22px;
-  background: #ffca3a;
-  color: #332700;
-  box-shadow: 0 6px 0 #dca800;
-}
-.primary:active { transform: translateY(3px); box-shadow: 0 3px 0 #dca800; }
+    body{
+      margin:0;
+      min-height:100vh;
+      background:var(--cream);
+      color:var(--navy);
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+      display:flex;
+      justify-content:center;
+      align-items:flex-start;
+    }
 
-.progress {
-  font-weight: 800;
-  color: #63708a;
-  margin-bottom: 12px;
-}
-.score {
-  font-size: 18px;
-  font-weight: 800;
-  margin-top: 8px;
-}
-.clock-area {
-  display: flex;
-  justify-content: center;
-  margin: 8px 0 20px;
-}
-.clock {
-  width: 270px;
-  height: 270px;
-  border-radius: 50%;
-  background: #fff;
-  border: 10px solid #243047;
-  position: relative;
-  box-shadow: 0 8px 25px rgba(36,48,71,.16);
-}
-.tick {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 4px;
-  height: 12px;
-  background: #243047;
-  transform-origin: 50% 122px;
-  margin-left: -2px;
-  margin-top: -122px;
-  border-radius: 3px;
-}
-.number {
-  position: absolute;
-  font-size: 22px;
-  font-weight: 900;
-  transform: translate(-50%, -50%);
-}
-.hand {
-  position: absolute;
-  left: 50%;
-  bottom: 50%;
-  transform-origin: 50% 100%;
-  border-radius: 8px;
-}
-.hour-hand { width: 9px; height: 70px; margin-left: -4.5px; background: #243047; }
-.minute-hand { width: 6px; height: 94px; margin-left: -3px; background: #e64a4a; }
-.center {
-  position: absolute;
-  width: 18px; height: 18px;
-  left: 50%; top: 50%;
-  margin: -9px;
-  border-radius: 50%;
-  background: #e64a4a;
-  border: 4px solid #fff;
-  z-index: 5;
-}
-.answers {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-.answer {
-  min-height: 68px;
-  padding: 12px 8px;
-  font-size: 22px;
-  background: #edf3ff;
-  color: #243047;
-  border: 3px solid transparent;
-}
-.answer:active { transform: scale(.98); }
-.answer.correct { background: #bff2cc; border-color: #2e9d50; }
-.answer.wrong { background: #ffd0d0; border-color: #df4545; }
-.answer.disabled { pointer-events: none; opacity: .95; }
-.feedback {
-  min-height: 52px;
-  margin-top: 12px;
-  font-size: 18px;
-  font-weight: 800;
-}
-.fireworks {
-  font-size: 42px;
-  letter-spacing: 5px;
-  animation: pop .75s infinite alternate;
-}
-@keyframes pop {
-  from { transform: scale(.95) rotate(-2deg); }
-  to { transform: scale(1.05) rotate(2deg); }
-}
-.big-score { font-size: 42px; font-weight: 900; margin: 8px 0; }
-.choices-end { display: grid; gap: 12px; margin-top: 22px; }
-.secondary {
-  width: 100%;
-  padding: 15px 18px;
-  font-size: 19px;
-  background: #e8eef9;
-  color: #243047;
-}
-.continue {
-  background: #8ed6ff;
-  color: #16334a;
-}
-.small-note {
-  color: #69758a;
-  font-size: 14px;
-  margin-top: 18px;
-}
-</style>
+    .app{
+      width:min(760px,100%);
+      min-height:100vh;
+      padding:22px 18px 34px;
+    }
+
+    .card{
+      background:var(--white);
+      border-radius:34px;
+      padding:28px 24px 30px;
+      box-shadow:0 14px 40px rgba(37,52,79,.10);
+      text-align:center;
+    }
+
+    h1{
+      font-size:clamp(28px,6vw,42px);
+      margin:0 0 8px;
+      font-weight:800;
+    }
+
+    .subtitle{
+      margin:0 0 22px;
+      font-size:18px;
+      opacity:.72;
+    }
+
+    button{
+      font:inherit;
+      border:0;
+      cursor:pointer;
+      -webkit-tap-highlight-color:transparent;
+    }
+
+    .start-btn,.continue-btn{
+      background:var(--navy);
+      color:white;
+      border-radius:20px;
+      padding:17px 30px;
+      font-size:21px;
+      font-weight:800;
+      box-shadow:0 7px 0 rgba(37,52,79,.16);
+    }
+
+    .start-btn:active,.continue-btn:active{transform:translateY(3px);box-shadow:0 4px 0 rgba(37,52,79,.16)}
+
+    .quiz{display:none}
+
+    .progress{
+      font-size:25px;
+      font-weight:800;
+      margin-bottom:18px;
+    }
+
+    .score{
+      font-size:18px;
+      font-weight:700;
+      margin-top:14px;
+      margin-bottom:22px;
+    }
+
+    .clock-wrap{
+      width:min(560px,92vw);
+      aspect-ratio:1;
+      margin:0 auto 25px;
+      position:relative;
+    }
+
+    .clock{
+      position:absolute;
+      inset:0;
+      border:15px solid var(--navy);
+      border-radius:50%;
+      background:white;
+    }
+
+    .tick{
+      position:absolute;
+      left:50%;
+      top:50%;
+      width:7px;
+      height:28px;
+      border-radius:6px;
+      background:var(--navy);
+      transform-origin:50% calc(50% + 210px);
+      margin-left:-3.5px;
+      margin-top:-14px;
+    }
+
+    .tick.small{
+      width:6px;
+      height:20px;
+      margin-left:-3px;
+      margin-top:-10px;
+      transform-origin:50% calc(50% + 210px);
+    }
+
+    .number{
+      position:absolute;
+      font-size:clamp(27px,6vw,42px);
+      font-weight:800;
+      transform:translate(-50%,-50%);
+      line-height:1;
+    }
+
+    .hand{
+      position:absolute;
+      left:50%;
+      top:50%;
+      width:14px;
+      background:var(--navy);
+      border-radius:10px;
+      transform-origin:50% 100%;
+      z-index:5;
+    }
+
+    .hour-hand{
+      height:30%;
+      margin-left:-7px;
+      margin-top:-30%;
+    }
+
+    .minute-hand{
+      height:40%;
+      margin-left:-7px;
+      margin-top:-40%;
+    }
+
+    .center{
+      position:absolute;
+      left:50%;
+      top:50%;
+      width:28px;
+      height:28px;
+      margin:-14px;
+      border-radius:50%;
+      background:var(--navy);
+      z-index:8;
+    }
+
+    .answers{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:14px;
+      max-width:620px;
+      margin:0 auto;
+    }
+
+    .answer{
+      min-height:86px;
+      border-radius:25px;
+      background:var(--blue);
+      color:var(--navy);
+      font-size:27px;
+      font-weight:800;
+      padding:18px;
+      transition:transform .12s, background .15s;
+    }
+
+    .answer:active{transform:scale(.985)}
+    .answer.correct{background:#d9f4df}
+    .answer.wrong{background:#ffd9d9}
+
+    .feedback{
+      min-height:28px;
+      margin-top:14px;
+      font-size:18px;
+      font-weight:800;
+    }
+
+    .reward{
+      display:none;
+      position:fixed;
+      inset:0;
+      z-index:100;
+      background:rgba(251,245,234,.97);
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+    }
+
+    .reward.show{display:flex}
+
+    .reward-card{
+      width:min(620px,100%);
+      background:white;
+      border-radius:38px;
+      padding:42px 24px 46px;
+      text-align:center;
+      box-shadow:0 20px 60px rgba(37,52,79,.16);
+      animation:pop .35s ease-out;
+    }
+
+    .reward-title{
+      font-size:clamp(38px,9vw,62px);
+      font-weight:900;
+      margin:0 0 10px;
+    }
+
+    .reward-text{
+      font-size:clamp(24px,6vw,34px);
+      font-weight:800;
+      margin:0 0 20px;
+    }
+
+    .sun{
+      width:min(270px,65vw);
+      aspect-ratio:1;
+      margin:10px auto 22px;
+      border-radius:50%;
+      background:#ffd447;
+      position:relative;
+      display:grid;
+      place-items:center;
+      font-size:100px;
+      box-shadow:0 0 0 20px #ffe99a, 0 18px 30px rgba(255,196,0,.20);
+      animation:bounce .8s ease-in-out infinite alternate;
+    }
+
+    .sun:before{
+      content:"☀";
+      position:absolute;
+      inset:-55px;
+      font-size:75px;
+      color:#ffc928;
+      z-index:-1;
+    }
+
+    .sun-face{
+      font-size:82px;
+      line-height:1;
+    }
+
+    .reward-small{
+      font-size:22px;
+      font-weight:700;
+      opacity:.75;
+    }
+
+    .end{display:none}
+
+    .end h2{
+      font-size:38px;
+      margin:4px 0 12px;
+    }
+
+    .end-score{
+      font-size:25px;
+      font-weight:800;
+      margin-bottom:26px;
+    }
+
+    @keyframes pop{
+      from{transform:scale(.82);opacity:0}
+      to{transform:scale(1);opacity:1}
+    }
+
+    @keyframes bounce{
+      from{transform:translateY(0) rotate(-3deg)}
+      to{transform:translateY(-10px) rotate(3deg)}
+    }
+
+    @media(max-width:520px){
+      .app{padding:14px 10px 24px}
+      .card{padding:24px 14px 26px;border-radius:28px}
+      .clock{border-width:11px}
+      .number{font-size:27px}
+      .tick{height:20px}
+      .tick.small{height:15px}
+      .answer{min-height:76px;font-size:23px}
+    }
+  </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="card">
+  <main class="app">
+    <section class="card" id="startScreen">
+      <h1>Klokkijken oefenen 🕐</h1>
+      <p class="subtitle">25 klokken per ronde</p>
+      <button class="start-btn" id="startBtn">Start</button>
+    </section>
 
-    <div id="welcome" class="screen active">
-      <div class="big-emoji">🕐✨</div>
-      <h1>Hoi Noé!</h1>
-      <div class="version">VERSIE 25</div>
-      <p class="start-text">
-        Leuk dat je er bent! 😊<br>
-        Vandaag staan er <strong>25 nieuwe klokken</strong> op je te wachten.
-      </p>
-      <p><strong>🎯 Klaar voor de uitdaging?</strong><br>Jij kunt dit! 💪</p>
-      <button class="primary" onclick="startBatch()">STARTEN 🚀</button>
-      <p class="small-note">Elke ronde heeft 25 klokken.</p>
-    </div>
+    <section class="card quiz" id="quizScreen">
+      <div class="progress" id="progress">Vraag 1 van 25</div>
 
-    <div id="quiz" class="screen">
-      <div id="progress" class="progress">Vraag 1 van 25</div>
-      <div class="clock-area">
-        <div id="clock" class="clock"></div>
+      <div class="clock-wrap">
+        <div class="clock" id="clock"></div>
       </div>
-      <div class="score">Goed: <span id="batchScore">0</span> / 25</div>
-      <div id="feedback" class="feedback"></div>
-      <div id="answers" class="answers">
-        <button class="answer" id="a0" onclick="chooseAnswer(0)"></button>
-        <button class="answer" id="a1" onclick="chooseAnswer(1)"></button>
-        <button class="answer" id="a2" onclick="chooseAnswer(2)"></button>
-        <button class="answer" id="a3" onclick="chooseAnswer(3)"></button>
-      </div>
-    </div>
 
-    <div id="checkpoint" class="screen">
-      <div class="fireworks">🎆 🎇 ✨ 🎉 ✨ 🎇 🎆</div>
-      <h2 id="checkpointTitle">WAUW NOÉ!</h2>
-      <p id="checkpointText">Je hebt een ronde afgemaakt!</p>
-      <div class="big-score"><span id="resultScore">0</span> / 25</div>
-      <p id="compliment">Wat goed gedaan! 🌟</p>
-      <div class="choices-end">
-        <button class="primary continue" onclick="startBatch()">🚀 NOG 25 KLOKKEN!</button>
-        <button class="secondary" onclick="finishForToday()">🏁 KLAAR VOOR VANDAAG</button>
+      <div class="answers">
+        <button class="answer" data-answer="half1">Half 1</button>
+        <button class="answer" data-answer="half2">Half 2</button>
+        <button class="answer" data-answer="two">2 uur</button>
       </div>
-    </div>
 
-    <div id="finished" class="screen">
-      <div class="big-emoji">🌟🕐🌟</div>
-      <h2>Super gedaan, Noé!</h2>
-      <p id="finishedText">Je hebt vandaag goed geoefend.</p>
-      <div class="choices-end">
-        <button class="primary" onclick="startBatch()">🔁 NOG EEN RONDE</button>
-      </div>
-    </div>
+      <div class="score" id="score">Goed: 0 / 25</div>
+      <div class="feedback" id="feedback"></div>
+    </section>
 
+    <section class="card end" id="endScreen">
+      <h2>Knap gedaan! 🎉</h2>
+      <div class="end-score" id="endScore"></div>
+      <button class="continue-btn" id="againBtn">Nog een ronde</button>
+    </section>
+  </main>
+
+  <div class="reward" id="reward">
+    <div class="reward-card">
+      <div class="reward-title">Wat goed! 🎉</div>
+      <div class="reward-text" id="rewardText">5 goede antwoorden!</div>
+      <div class="sun"><div class="sun-face">😊</div></div>
+      <div class="reward-small">Ga zo door!</div>
+    </div>
   </div>
-</div>
 
-<script>
-var QUESTIONS = [{"h": 4, "m": 0, "label": "4:00", "choices": ["5:00", "4:30", "2:00", "6:00"]}, {"h": 8, "m": 30, "label": "8:30", "choices": ["8:00", "8:30", "10:00", "9:30"]}, {"h": 12, "m": 0, "label": "12:00", "choices": ["12:00", "1:00", "11:30", "1:30"]}, {"h": 3, "m": 30, "label": "3:30", "choices": ["3:30", "3:00", "4:00", "5:00"]}, {"h": 2, "m": 30, "label": "2:30", "choices": ["4:00", "12:30", "3:30", "2:00"]}, {"h": 1, "m": 30, "label": "1:30", "choices": ["2:00", "12:30", "2:30", "3:00"]}, {"h": 12, "m": 30, "label": "12:30", "choices": ["12:00", "12:30", "1:00", "1:30"]}, {"h": 3, "m": 0, "label": "3:00", "choices": ["2:30", "1:00", "1:30", "3:00"]}, {"h": 8, "m": 0, "label": "8:00", "choices": ["10:00", "6:30", "8:00", "9:30"]}, {"h": 7, "m": 30, "label": "7:30", "choices": ["5:30", "7:00", "9:30", "6:00"]}, {"h": 7, "m": 0, "label": "7:00", "choices": ["6:00", "6:30", "8:00", "5:00"]}, {"h": 6, "m": 0, "label": "6:00", "choices": ["4:00", "7:00", "6:00", "5:30"]}, {"h": 4, "m": 30, "label": "4:30", "choices": ["5:00", "5:30", "6:30", "3:00"]}, {"h": 9, "m": 0, "label": "9:00", "choices": ["8:00", "7:00", "7:30", "10:30"]}, {"h": 5, "m": 30, "label": "5:30", "choices": ["6:00", "4:00", "5:00", "4:30"]}, {"h": 11, "m": 0, "label": "11:00", "choices": ["12:00", "11:30", "11:00", "9:30"]}, {"h": 11, "m": 30, "label": "11:30", "choices": ["12:00", "1:30", "9:30", "11:30"]}, {"h": 9, "m": 30, "label": "9:30", "choices": ["8:30", "10:30", "11:30", "8:00"]}, {"h": 2, "m": 0, "label": "2:00", "choices": ["3:30", "2:30", "4:00", "1:00"]}, {"h": 10, "m": 0, "label": "10:00", "choices": ["11:30", "10:00", "8:00", "9:30"]}, {"h": 1, "m": 0, "label": "1:00", "choices": ["2:00", "12:30", "11:00", "12:00"]}, {"h": 6, "m": 30, "label": "6:30", "choices": ["4:30", "5:00", "7:00", "5:30"]}, {"h": 10, "m": 30, "label": "10:30", "choices": ["11:00", "9:00", "11:30", "8:30"]}, {"h": 5, "m": 0, "label": "5:00", "choices": ["5:00", "3:30", "3:00", "6:00"]}];
-var BATCH_SIZE = 25;
-var batchQuestions = [];
-var questionIndex = 0;
-var batchScore = 0;
-var totalScore = 0;
-var locked = false;
+  <script>
+    const TOTAL = 25;
 
-function showScreen(id) {
-  var ids = ["welcome", "quiz", "checkpoint", "finished"];
-  for (var i = 0; i < ids.length; i++) {
-    document.getElementById(ids[i]).className = "screen" + (ids[i] === id ? " active" : "");
-  }
-}
+    /*
+      De drie leerdoelen:
+      half 1 = 12:30
+      half 2 = 13:30
+      2 uur   = 14:00
 
-function startBatch() {
-  batchQuestions = [];
-  var pool = QUESTIONS.slice();
+      De klok toont alleen een analoge wijzerplaat.
+      Er worden dus nergens digitale tijden getoond.
+    */
+    const QUESTIONS = [
+      {hour:12, minute:30, answer:"half1"},
+      {hour:13, minute:30, answer:"half2"},
+      {hour:14, minute:0,  answer:"two"},
+      {hour:12, minute:30, answer:"half1"},
+      {hour:14, minute:0,  answer:"two"},
+      {hour:13, minute:30, answer:"half2"},
+      {hour:14, minute:0,  answer:"two"},
+      {hour:12, minute:30, answer:"half1"},
+      {hour:13, minute:30, answer:"half2"},
+      {hour:12, minute:30, answer:"half1"},
+      {hour:14, minute:0,  answer:"two"},
+      {hour:13, minute:30, answer:"half2"},
+      {hour:12, minute:30, answer:"half1"},
+      {hour:14, minute:0,  answer:"two"},
+      {hour:13, minute:30, answer:"half2"},
+      {hour:14, minute:0,  answer:"two"},
+      {hour:12, minute:30, answer:"half1"},
+      {hour:13, minute:30, answer:"half2"},
+      {hour:12, minute:30, answer:"half1"},
+      {hour:14, minute:0,  answer:"two"},
+      {hour:13, minute:30, answer:"half2"},
+      {hour:12, minute:30, answer:"half1"},
+      {hour:14, minute:0,  answer:"two"},
+      {hour:13, minute:30, answer:"half2"},
+      {hour:12, minute:30, answer:"half1"}
+    ];
 
-  for (var i = 0; i < BATCH_SIZE; i++) {
-    var pick = Math.floor(Math.random() * pool.length);
-    batchQuestions.push(pool[pick]);
-    pool.splice(pick, 1);
-  }
+    const startScreen = document.getElementById("startScreen");
+    const quizScreen = document.getElementById("quizScreen");
+    const endScreen = document.getElementById("endScreen");
+    const startBtn = document.getElementById("startBtn");
+    const againBtn = document.getElementById("againBtn");
+    const clock = document.getElementById("clock");
+    const progress = document.getElementById("progress");
+    const scoreEl = document.getElementById("score");
+    const feedback = document.getElementById("feedback");
+    const reward = document.getElementById("reward");
+    const rewardText = document.getElementById("rewardText");
+    const endScore = document.getElementById("endScore");
+    const answerButtons = [...document.querySelectorAll(".answer")];
 
-  questionIndex = 0;
-  batchScore = 0;
-  locked = false;
-  document.getElementById("batchScore").innerHTML = "0";
-  showScreen("quiz");
-  showQuestion();
-}
+    let questionIndex = 0;
+    let correct = 0;
+    let locked = false;
+    let rewardTimer = null;
 
-function showQuestion() {
-  var q = batchQuestions[questionIndex];
-  document.getElementById("progress").innerHTML = "Vraag " + (questionIndex + 1) + " van 25";
-  document.getElementById("feedback").innerHTML = "";
-  drawClock(q.h, q.m);
+    function buildClock(){
+      clock.innerHTML = "";
 
-  for (var i = 0; i < 4; i++) {
-    var b = document.getElementById("a" + i);
-    b.innerHTML = q.choices[i];
-    b.className = "answer";
-  }
-  locked = false;
-}
+      for(let i=0;i<60;i++){
+        const tick = document.createElement("div");
+        tick.className = i % 5 === 0 ? "tick" : "tick small";
+        tick.style.transform = `rotate(${i * 6}deg)`;
+        clock.appendChild(tick);
+      }
 
-function chooseAnswer(index) {
-  if (locked) return;
-  locked = true;
+      for(let n=1;n<=12;n++){
+        const angle = n * 30 * Math.PI / 180;
+        const radius = 40;
+        const x = 50 + Math.sin(angle) * radius;
+        const y = 50 - Math.cos(angle) * radius;
 
-  var q = batchQuestions[questionIndex];
-  var buttons = [];
-  for (var i = 0; i < 4; i++) buttons.push(document.getElementById("a" + i));
+        const number = document.createElement("div");
+        number.className = "number";
+        number.textContent = n;
+        number.style.left = `${x}%`;
+        number.style.top = `${y}%`;
+        clock.appendChild(number);
+      }
 
-  var selected = buttons[index];
-  var correctIndex = -1;
+      const hourHand = document.createElement("div");
+      hourHand.className = "hand hour-hand";
+      clock.appendChild(hourHand);
 
-  for (var j = 0; j < 4; j++) {
-    if (q.choices[j] === q.label) correctIndex = j;
-    buttons[j].className = "answer disabled";
-  }
+      const minuteHand = document.createElement("div");
+      minuteHand.className = "hand minute-hand";
+      clock.appendChild(minuteHand);
 
-  if (q.choices[index] === q.label) {
-    selected.className = "answer correct disabled";
-    batchScore++;
-    totalScore++;
-    document.getElementById("batchScore").innerHTML = batchScore;
-    document.getElementById("feedback").innerHTML = "🎉 Goed gedaan!";
-    window.setTimeout(nextQuestion, 1200);
-  } else {
-    selected.className = "answer wrong disabled";
-    buttons[correctIndex].className = "answer correct disabled";
-    document.getElementById("feedback").innerHTML =
-      "Nog even kijken 👀 De goede tijd is <strong>" + q.label + "</strong>.";
-    window.setTimeout(nextQuestion, 4000);
-  }
-}
+      const center = document.createElement("div");
+      center.className = "center";
+      clock.appendChild(center);
+    }
 
-function nextQuestion() {
-  questionIndex++;
-  if (questionIndex >= BATCH_SIZE) {
-    showCheckpoint();
-  } else {
-    showQuestion();
-  }
-}
+    function setClock(hour, minute){
+      const hourAngle = ((hour % 12) * 30) + minute * 0.5;
+      const minuteAngle = minute * 6;
 
-function showCheckpoint() {
-  document.getElementById("resultScore").innerHTML = batchScore;
-  var title = document.getElementById("checkpointTitle");
-  var text = document.getElementById("checkpointText");
-  var compliment = document.getElementById("compliment");
+      clock.querySelector(".hour-hand").style.transform =
+        `rotate(${hourAngle}deg)`;
 
-  if (batchScore === 25) {
-    title.innerHTML = "PERFECT, NOÉ! 🏆";
-    text.innerHTML = "25 van de 25 goed!";
-    compliment.innerHTML = "Jij bent een echte klokkijk-kampioen! 🌟";
-  } else if (batchScore >= 20) {
-    title.innerHTML = "WAUW NOÉ! 🎉";
-    text.innerHTML = "Je hebt een superronde gedaan!";
-    compliment.innerHTML = "Wat knap! Je wordt steeds beter. 💪";
-  } else if (batchScore >= 15) {
-    title.innerHTML = "GOED BEZIG, NOÉ! 🌟";
-    text.innerHTML = "Je hebt hard geoefend!";
-    compliment.innerHTML = "Blijf oefenen, dan worden de klokken steeds makkelijker. 🚀";
-  } else {
-    title.innerHTML = "KNAP GEDAAN, NOÉ! 💛";
-    text.innerHTML = "Je hebt 25 klokken geoefend!";
-    compliment.innerHTML = "Oefenen is leren. Op naar de volgende ronde! 🌈";
-  }
+      clock.querySelector(".minute-hand").style.transform =
+        `rotate(${minuteAngle}deg)`;
+    }
 
-  saveProgress();
-  showScreen("checkpoint");
-}
+    function showQuestion(){
+      locked = false;
+      feedback.textContent = "";
+      answerButtons.forEach(btn => {
+        btn.classList.remove("correct","wrong");
+        btn.disabled = false;
+      });
 
-function finishForToday() {
-  saveProgress();
-  document.getElementById("finishedText").innerHTML =
-    "Je hebt vandaag " + batchScore + " van de " + BATCH_SIZE +
-    " klokken goed gehad. Tot de volgende keer! 👋😊";
-  showScreen("finished");
-}
+      const q = QUESTIONS[questionIndex];
+      progress.textContent = `Vraag ${questionIndex + 1} van ${TOTAL}`;
+      scoreEl.textContent = `Goed: ${correct} / ${TOTAL}`;
 
-function saveProgress() {
-  try {
-    var old = JSON.parse(localStorage.getItem("noeKlokkijkenProgress") || "{}");
-    old.totalRounds = (old.totalRounds || 0) + 1;
-    old.lastScore = batchScore;
-    old.totalCorrect = (old.totalCorrect || 0) + batchScore;
-    localStorage.setItem("noeKlokkijkenProgress", JSON.stringify(old));
-  } catch (e) {
-    /* De oefening blijft gewoon werken als opslag niet beschikbaar is. */
-  }
-}
+      buildClock();
+      setClock(q.hour, q.minute);
+    }
 
-function drawClock(hour, minute) {
-  var clock = document.getElementById("clock");
-  clock.innerHTML = "";
+    function startRound(){
+      questionIndex = 0;
+      correct = 0;
+      startScreen.style.display = "none";
+      endScreen.style.display = "none";
+      quizScreen.style.display = "block";
+      showQuestion();
+    }
 
-  for (var i = 0; i < 12; i++) {
-    var tick = document.createElement("div");
-    tick.className = "tick";
-    tick.style.transform = "rotate(" + (i * 30) + "deg)";
-    clock.appendChild(tick);
-  }
+    function showReward(){
+      rewardText.textContent = `${correct} goede antwoorden!`;
+      reward.classList.add("show");
 
-  var radius = 104;
-  for (var n = 1; n <= 12; n++) {
-    var angle = (n * 30 - 90) * Math.PI / 180;
-    var x = 135 + Math.cos(angle) * radius;
-    var y = 135 + Math.sin(angle) * radius;
-    var num = document.createElement("div");
-    num.className = "number";
-    num.style.left = x + "px";
-    num.style.top = y + "px";
-    num.innerHTML = n;
-    clock.appendChild(num);
-  }
+      clearTimeout(rewardTimer);
+      rewardTimer = setTimeout(() => {
+        reward.classList.remove("show");
 
-  var minuteHand = document.createElement("div");
-  minuteHand.className = "hand minute-hand";
-  minuteHand.style.transform = "rotate(" + (minute * 6) + "deg)";
-  clock.appendChild(minuteHand);
+        if(questionIndex < TOTAL){
+          showQuestion();
+        } else {
+          finishRound();
+        }
+      }, 5000);
+    }
 
-  var hourHand = document.createElement("div");
-  hourHand.className = "hand hour-hand";
-  hourHand.style.transform = "rotate(" + (((hour % 12) * 30) + (minute * 0.5)) + "deg)";
-  clock.appendChild(hourHand);
+    function finishRound(){
+      quizScreen.style.display = "none";
+      endScreen.style.display = "block";
+      endScore.textContent = `Je had ${correct} van de ${TOTAL} goed.`;
+    }
 
-  var center = document.createElement("div");
-  center.className = "center";
-  clock.appendChild(center);
-}
-</script>
+    function chooseAnswer(button){
+      if(locked) return;
+      locked = true;
+
+      const selected = button.dataset.answer;
+      const correctAnswer = QUESTIONS[questionIndex].answer;
+
+      answerButtons.forEach(btn => btn.disabled = true);
+
+      if(selected === correctAnswer){
+        correct++;
+        button.classList.add("correct");
+        feedback.textContent = "Goed gedaan! ✓";
+      } else {
+        button.classList.add("wrong");
+        const rightButton = answerButtons.find(
+          btn => btn.dataset.answer === correctAnswer
+        );
+        if(rightButton) rightButton.classList.add("correct");
+        feedback.textContent = "Bijna! Kijk goed naar de wijzers.";
+      }
+
+      scoreEl.textContent = `Goed: ${correct} / ${TOTAL}`;
+      questionIndex++;
+
+      // Iedere 5 goede antwoorden: volledig beloningsscherm.
+      // Het scherm blijft exact 5 seconden staan en gaat daarna vanzelf verder.
+      if(correct > 0 && correct % 5 === 0){
+        setTimeout(showReward, 650);
+      } else {
+        setTimeout(() => {
+          if(questionIndex < TOTAL){
+            showQuestion();
+          } else {
+            finishRound();
+          }
+        }, 850);
+      }
+    }
+
+    answerButtons.forEach(button => {
+      button.addEventListener("click", () => chooseAnswer(button));
+    });
+
+    startBtn.addEventListener("click", startRound);
+    againBtn.addEventListener("click", startRound);
+  </script>
 </body>
 </html>
