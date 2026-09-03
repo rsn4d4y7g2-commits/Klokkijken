@@ -7,13 +7,12 @@
 <div id="celebrationText">5 goed!</div>
 </div>
 <div id="checkpoint" class="screen"><div class="fireworks">🎆 🎇 ✨ 🎉 ✨ 🎇 🎆</div><h2 id="checkpointTitle">WAUW NOÉ! 🎉</h2><p>Je hebt een hele ronde gedaan!</p><div class="big-score"><span id="resultScore">0</span> / 10</div><p id="compliment">Wat goed gedaan! 🌟</p><div class="choices-end"><button class="primary continue" onclick="startExercise()">🚀 NOG 25 VRAGEN!</button><button class="secondary" onclick="goHome()">🏠 KLAAR</button></div></div>
-<div id="finished" class="screen"><div class="big-emoji">🌟</div><h2>Super gedaan, Noé!</h2><p>Goed geoefend. Tot de volgende keer! 👋</p></div>
-<div style="margin-top:22px;">
-<a href="index.html" style="display:block;text-decoration:none;background:#e8eef9;color:#243047;border-radius:18px;padding:15px 18px;font-size:18px;font-weight:800;">🏠 Terug naar mijn oefenplein</a>
-</div>
-</div></div>
+<div id="finished" class="screen"><div class="big-emoji">🌟</div><h2>Super gedaan, Noé!</h2><p>Goed geoefend. Tot de volgende keer! 👋</p></div></div></div>
 <script>var QUESTIONS=[{"n": 73, "left": 72, "right": 74}, {"n": 40, "left": 39, "right": 41}, {"n": 18, "left": 17, "right": 19}, {"n": 30, "left": 29, "right": 31}, {"n": 12, "left": 11, "right": 13}, {"n": 15, "left": 14, "right": 16}, {"n": 4, "left": 3, "right": 5}, {"n": 54, "left": 53, "right": 55}, {"n": 61, "left": 60, "right": 62}, {"n": 43, "left": 42, "right": 44}, {"n": 12, "left": 11, "right": 13}, {"n": 33, "left": 32, "right": 34}, {"n": 57, "left": 56, "right": 58}, {"n": 12, "left": 11, "right": 13}, {"n": 29, "left": 28, "right": 30}, {"n": 31, "left": 30, "right": 32}, {"n": 63, "left": 62, "right": 64}, {"n": 58, "left": 57, "right": 59}, {"n": 76, "left": 75, "right": 77}, {"n": 24, "left": 23, "right": 25}, {"n": 7, "left": 6, "right": 8}, {"n": 16, "left": 15, "right": 17}, {"n": 40, "left": 39, "right": 41}, {"n": 8, "left": 7, "right": 9}, {"n": 76, "left": 75, "right": 77}];var current=[],index=0,score=0,locked=false;
-function startExercise(){current=[];var pool=QUESTIONS.slice();for(var i=0;i<10;i++){var p=Math.floor(Math.random()*pool.length);current.push(pool[p]);pool.splice(p,1);}index=0;score=0;showScreen("quiz");showQuestion();}
+var resultSaved=false;
+function startExercise(){
+resultSaved=false;
+  resultSaved=false;current=[];var pool=QUESTIONS.slice();for(var i=0;i<10;i++){var p=Math.floor(Math.random()*pool.length);current.push(pool[p]);pool.splice(p,1);}index=0;score=0;showScreen("quiz");showQuestion();}
 function showQuestion(){var q=current[index];document.getElementById("progress").innerHTML="Vraag "+(index+1)+" van 10";document.getElementById("center").innerHTML=q.n;document.getElementById("left").value="";document.getElementById("right").value="";document.getElementById("left").className="number-input";document.getElementById("right").className="number-input";document.getElementById("feedback").innerHTML="";document.getElementById("checkButton").disabled=false;locked=false;setTimeout(function(){document.getElementById("left").focus();},150);}
 function checkAnswer(){if(locked)return;var q=current[index],li=document.getElementById("left"),ri=document.getElementById("right");if(li.value===""||ri.value===""){document.getElementById("feedback").innerHTML="Vul allebei de buurgetallen in. 😊";return;}locked=true;document.getElementById("checkButton").disabled=true;var l=Number(li.value),r=Number(ri.value);if(l===q.left&&r===q.right){score++;if(score%5===0 && score<10)miniCelebration();li.className="number-input good";ri.className="number-input good";document.getElementById("feedback").innerHTML="🎉 Helemaal goed!";setTimeout(nextQuestion,1300);}else{li.className="number-input "+(l===q.left?"good":"bad");ri.className="number-input "+(r===q.right?"good":"bad");document.getElementById("feedback").innerHTML="Kijk nog eens 👀 De kleine buur is <strong>"+q.left+"</strong> en de grote buur is <strong>"+q.right+"</strong>.";setTimeout(nextQuestion,4000);}}
 function miniCelebration(){
@@ -26,6 +25,39 @@ function miniCelebration(){
 function nextQuestion(){index++;if(index>=10)finishRound(score);else showQuestion();}
 document.addEventListener("keydown",function(e){if(e.key==="Enter"&&!locked)checkAnswer();});
 function showScreen(id){var ids=["welcome","quiz","checkpoint","finished"];for(var i=0;i<ids.length;i++)document.getElementById(ids[i]).className="screen"+(ids[i]===id?" active":"");}
-function finishRound(score){document.getElementById("resultScore").innerHTML=score;if(score===10){document.getElementById("checkpointTitle").innerHTML="PERFECT, NOÉ! 🏆";document.getElementById("compliment").innerHTML="10 van de 10 goed! Jij bent een topper! 🌟";}else if(score>=8){document.getElementById("checkpointTitle").innerHTML="WAUW NOÉ! 🎉";document.getElementById("compliment").innerHTML="Wat knap! Je wordt steeds beter. 💪";}else if(score>=6){document.getElementById("checkpointTitle").innerHTML="GOED BEZIG! 🌟";document.getElementById("compliment").innerHTML="Lekker geoefend! Op naar de volgende ronde. 🚀";}else{document.getElementById("checkpointTitle").innerHTML="KNAP GEDAAN! 💛";document.getElementById("compliment").innerHTML="Elke vraag helpt je om het beter te leren. 🌈";}showScreen("checkpoint");}
+function finishRound(score){document.getElementById("resultScore").innerHTML=score;if(score===10){document.getElementById("checkpointTitle").innerHTML="PERFECT, NOÉ! 🏆";document.getElementById("compliment").innerHTML="10 van de 10 goed! Jij bent een topper! 🌟";}else if(score>=8){document.getElementById("checkpointTitle").innerHTML="WAUW NOÉ! 🎉";document.getElementById("compliment").innerHTML="Wat knap! Je wordt steeds beter. 💪";}else if(score>=6){document.getElementById("checkpointTitle").innerHTML="GOED BEZIG! 🌟";document.getElementById("compliment").innerHTML="Lekker geoefend! Op naar de volgende ronde. 🚀";}else{document.getElementById("checkpointTitle").innerHTML="KNAP GEDAAN! 💛";document.getElementById("compliment").innerHTML="Elke vraag helpt je om het beter te leren. 🌈";}if(!resultSaved){saveExerciseResult("Grote & kleine buur",10,score);resultSaved=true;}
+showScreen("checkpoint");}
 function goHome(){showScreen("finished");}
+
+function saveExerciseResult(exerciseName, totalQuestions, correctAnswers) {
+  try {
+    var key = "noeOefenResultaten";
+    var data = JSON.parse(localStorage.getItem(key) || "[]");
+    var d = new Date();
+    var date = d.getFullYear() + "-" +
+      String(d.getMonth()+1).padStart(2,"0") + "-" +
+      String(d.getDate()).padStart(2,"0");
+    data.push({
+      date: date,
+      exercise: exerciseName,
+      total: totalQuestions,
+      correct: correctAnswers,
+      percent: Math.round((correctAnswers / totalQuestions) * 100)
+    });
+    localStorage.setItem(key, JSON.stringify(data));
+  } catch (e) {}
+}
+
+
+function saveExerciseResult(exerciseName,totalQuestions,correctAnswers){
+  try{
+    var key="noeOefenResultaten";
+    var data=JSON.parse(localStorage.getItem(key)||"[]");
+    var d=new Date();
+    var date=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    data.push({date:date,exercise:exerciseName,total:totalQuestions,correct:correctAnswers,percent:Math.round(correctAnswers/totalQuestions*100)});
+    localStorage.setItem(key,JSON.stringify(data));
+  }catch(e){}
+}
+
 </script></body></html>

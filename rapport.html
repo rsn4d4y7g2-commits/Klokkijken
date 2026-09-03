@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Papa & Mama | Noé's Oefenplein</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:linear-gradient(160deg,#fff8e8,#f4f8ff);color:#243047}
+.wrap{width:100%;max-width:760px;margin:0 auto;padding:22px 16px 35px}
+.card{background:#fff;border-radius:28px;padding:24px 18px 30px;box-shadow:0 12px 35px rgba(50,70,100,.13)}
+.center{text-align:center}
+h1{margin:0 0 6px;font-size:30px}h2{margin:22px 0 10px;font-size:23px}
+.intro{font-size:17px;line-height:1.45;color:#5f6b80}
+input{width:100%;height:62px;border:3px solid #cbd6e8;border-radius:17px;text-align:center;font-size:28px;letter-spacing:7px;font-weight:900;margin:14px 0}
+input:focus{outline:none;border-color:#79bfff}
+button{border:0;border-radius:17px;font:inherit;font-weight:800;cursor:pointer;touch-action:manipulation}
+.primary{width:100%;padding:16px;background:#8ed6ff;color:#16334a;font-size:20px}
+.error{min-height:28px;color:#c53d3d;font-weight:800;margin-top:10px}
+.report{display:none}.report.active{display:block}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+.stat{background:#eef3ff;border-radius:18px;padding:13px 7px}.stat strong{display:block;font-size:26px}.stat span{font-size:12px;color:#68758a}
+.advice{background:#fff4bd;border-radius:20px;padding:16px;text-align:left;margin:18px 0;font-size:16px;line-height:1.45}
+.advice strong{font-size:18px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:11px 7px;border-bottom:1px solid #e1e6ef;text-align:left;white-space:nowrap}
+th{color:#647088;font-size:12px}
+.badge{display:inline-block;padding:5px 9px;border-radius:999px;font-weight:900}
+.good{background:#d9f5df;color:#24733a}.mid{background:#fff0bd;color:#8b6900}.low{background:#ffdada;color:#a33232}
+.exercise{margin:10px 0;padding:13px 14px;border-radius:17px;background:#f5f7fb}
+.exercise-row{display:flex;justify-content:space-between;gap:10px;align-items:center}.exercise-name{font-weight:900}
+.bar{height:10px;background:#e4e9f2;border-radius:99px;overflow:hidden;margin-top:9px}.bar>div{height:100%;background:#8ed6ff}
+.empty{padding:20px;background:#f5f7fb;border-radius:18px;color:#69758a}
+.back{display:block;text-decoration:none;background:#e8eef9;color:#243047;border-radius:17px;padding:15px 18px;font-size:18px;font-weight:800;text-align:center;margin-top:22px}
+.note{font-size:12px;color:#7a8495;margin-top:18px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap"><div class="card">
+
+<div id="login" class="center">
+<div style="font-size:52px">👨‍👩‍👧📊</div>
+<h1>Papa & Mama</h1>
+<p class="intro">Dit is het rapport van Noé.<br>Voer de oudercode in om het overzicht te bekijken.</p>
+<input id="password" type="password" inputmode="numeric" maxlength="4" placeholder="••••" aria-label="oudercode">
+<button class="primary" onclick="login()">RAPPORT BEKIJKEN</button>
+<div id="error" class="error"></div>
+<a class="back" href="index.html">🏠 Terug naar mijn oefenplein</a>
+</div>
+
+<div id="report" class="report">
+<div class="center">
+<div style="font-size:48px">📊🌟</div>
+<h1>Noé's rapport</h1>
+<p class="intro">Een overzicht van de oefeningen en de scores.</p>
+</div>
+
+<div class="stats">
+<div class="stat"><strong id="questions">0</strong><span>vragen gemaakt</span></div>
+<div class="stat"><strong id="correct">0</strong><span>goed</span></div>
+<div class="stat"><strong id="average">0%</strong><span>gemiddeld</span></div>
+</div>
+
+<div class="advice" id="advice"></div>
+
+<h2>🎯 Per oefening</h2>
+<div id="exerciseOverview"></div>
+
+<h2>📅 Resultaten</h2>
+<div id="history"></div>
+
+<a class="back" href="index.html">🏠 Terug naar mijn oefenplein</a>
+<p class="note">De resultaten worden alleen op deze tablet in de browser opgeslagen.</p>
+</div>
+
+</div></div>
+
+<script>
+var PASSWORD="0000";
+
+function login(){
+  var value=document.getElementById("password").value;
+  if(value===PASSWORD){
+    document.getElementById("login").style.display="none";
+    document.getElementById("report").className="report active";
+    renderReport();
+  }else{
+    document.getElementById("error").innerHTML="Dat is niet de juiste code. 😊";
+    document.getElementById("password").value="";
+    document.getElementById("password").focus();
+  }
+}
+
+document.getElementById("password").addEventListener("keydown",function(e){
+  if(e.key==="Enter")login();
+});
+
+function getResults(){
+  try{return JSON.parse(localStorage.getItem("noeOefenResultaten")||"[]");}
+  catch(e){return [];}
+}
+
+function renderReport(){
+  var results=getResults();
+
+  var questions=0,correct=0;
+  for(var i=0;i<results.length;i++){
+    questions+=Number(results[i].total)||0;
+    correct+=Number(results[i].correct)||0;
+  }
+  document.getElementById("questions").innerHTML=questions;
+  document.getElementById("correct").innerHTML=correct;
+  document.getElementById("average").innerHTML=questions?Math.round(correct/questions*100)+"%":"0%";
+
+  renderAdvice(results);
+  renderExercises(results);
+  renderHistory(results);
+}
+
+function renderAdvice(results){
+  var el=document.getElementById("advice");
+  if(results.length===0){
+    el.innerHTML="<strong>🎯 Oefenadvies</strong><br>Er zijn nog geen resultaten. Zodra Noé een paar rondes heeft gemaakt, verschijnt hier automatisch een advies.";
+    return;
+  }
+
+  var by={};
+  for(var i=0;i<results.length;i++){
+    var r=results[i];
+    if(!by[r.exercise])by[r.exercise]={correct:0,total:0,rounds:0};
+    by[r.exercise].correct+=Number(r.correct)||0;
+    by[r.exercise].total+=Number(r.total)||0;
+    by[r.exercise].rounds++;
+  }
+
+  var weakest=null, weakestPct=101;
+  for(var name in by){
+    var pct=by[name].total?by[name].correct/by[name].total*100:0;
+    if(by[name].rounds>=2 && pct<weakestPct){weakestPct=pct;weakest=name;}
+  }
+
+  if(!weakest){
+    el.innerHTML="<strong>🎯 Oefenadvies</strong><br>Noé heeft nog te weinig resultaten per oefening voor een betrouwbaar aandachtspunt. Na een paar rondes kan ik gerichter adviseren.";
+  }else if(weakestPct<80){
+    el.innerHTML="<strong>🎯 Extra aandacht voor: "+weakest+"</strong><br>Noé heeft bij deze oefening gemiddeld <strong>"+Math.round(weakestPct)+"%</strong> goed. Het lijkt verstandig om hier de komende dagen wat extra mee te oefenen.";
+  }else if(weakestPct<90){
+    el.innerHTML="<strong>🎯 Klein aandachtspunt: "+weakest+"</strong><br>Deze oefening gaat al aardig, maar met gemiddeld <strong>"+Math.round(weakestPct)+"%</strong> is wat extra oefening waarschijnlijk nuttig.";
+  }else{
+    el.innerHTML="<strong>🌟 Geen groot aandachtspunt</strong><br>Noé doet het momenteel goed. Blijf vooral afwisselen tussen de verschillende oefeningen.";
+  }
+}
+
+function badge(pct){
+  if(pct>=90)return '<span class="badge good">'+pct+'%</span>';
+  if(pct>=80)return '<span class="badge mid">'+pct+'%</span>';
+  return '<span class="badge low">'+pct+'%</span>';
+}
+
+function renderExercises(results){
+  var names=["Klokkijken","Stappen van 2","Stappen van 5","Stappen van 10","Grote & kleine buur"];
+  var html="";
+  for(var n=0;n<names.length;n++){
+    var total=0,correct=0,rounds=0;
+    for(var i=0;i<results.length;i++){
+      if(results[i].exercise===names[n]){
+        total+=Number(results[i].total)||0;correct+=Number(results[i].correct)||0;rounds++;
+      }
+    }
+    var pct=total?Math.round(correct/total*100):0;
+    html+='<div class="exercise"><div class="exercise-row"><span class="exercise-name">'+names[n]+'</span>'+ (rounds?badge(pct):'<span class="badge mid">nog geen score</span>') +'</div>';
+    if(rounds)html+='<div class="bar"><div style="width:'+pct+'%"></div></div><div style="font-size:12px;color:#69758a;margin-top:6px">'+rounds+' ronde(s) · '+correct+' van '+total+' goed</div>';
+    html+='</div>';
+  }
+  document.getElementById("exerciseOverview").innerHTML=html;
+}
+
+function renderHistory(results){
+  var el=document.getElementById("history");
+  if(results.length===0){el.innerHTML='<div class="empty">Noé heeft nog geen afgeronde oefeningen.</div>';return;}
+
+  var sorted=results.slice().reverse();
+  var html='<div class="table-wrap"><table><thead><tr><th>Datum</th><th>Oefening</th><th>Goed</th><th>Score</th></tr></thead><tbody>';
+  for(var i=0;i<sorted.length;i++){
+    var r=sorted[i];
+    html+='<tr><td>'+formatDate(r.date)+'</td><td>'+r.exercise+'</td><td>'+r.correct+'/'+r.total+'</td><td>'+badge(r.percent)+'</td></tr>';
+  }
+  html+='</tbody></table></div>';
+  el.innerHTML=html;
+}
+
+function formatDate(s){
+  var p=s.split("-");
+  if(p.length!==3)return s;
+  return p[2]+"-"+p[1]+"-"+p[0];
+}
+</script>
+</body>
+</html>

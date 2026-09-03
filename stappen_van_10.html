@@ -7,13 +7,12 @@
 <div id="celebrationText">5 goed!</div>
 </div>
 <div id="checkpoint" class="screen"><div class="fireworks">🎆 🎇 ✨ 🎉 ✨ 🎇 🎆</div><h2 id="checkpointTitle">WAUW NOÉ! 🎉</h2><p>Je hebt een hele ronde gedaan!</p><div class="big-score"><span id="resultScore">0</span> / 25</div><p id="compliment">Wat goed gedaan! 🌟</p><div class="choices-end"><button class="primary continue" onclick="startExercise()">🚀 NOG 25 VRAGEN!</button><button class="secondary" onclick="goHome()">🏠 KLAAR</button></div></div>
-<div id="finished" class="screen"><div class="big-emoji">🌟</div><h2>Super gedaan, Noé!</h2><p>Goed geoefend. Tot de volgende keer! 👋</p></div>
-<div style="margin-top:22px;">
-<a href="index.html" style="display:block;text-decoration:none;background:#e8eef9;color:#243047;border-radius:18px;padding:15px 18px;font-size:18px;font-weight:800;">🏠 Terug naar mijn oefenplein</a>
-</div>
-</div></div>
+<div id="finished" class="screen"><div class="big-emoji">🌟</div><h2>Super gedaan, Noé!</h2><p>Goed geoefend. Tot de volgende keer! 👋</p></div></div></div>
 <script>var QUESTIONS=[{"seq": [20, 30, 40, 50, 60], "pos": 1, "correct": 30, "choices": [50, 60, 30, 0]}, {"seq": [30, 40, 50, 60, 70], "pos": 3, "correct": 60, "choices": [80, 90, 40, 60]}, {"seq": [20, 30, 40, 50, 60], "pos": 1, "correct": 30, "choices": [40, 60, 0, 30]}, {"seq": [50, 60, 70, 80, 90], "pos": 2, "correct": 70, "choices": [70, 100, 60, 40]}, {"seq": [30, 40, 50, 60, 70], "pos": 3, "correct": 60, "choices": [60, 40, 80, 90]}, {"seq": [30, 40, 50, 60, 70], "pos": 3, "correct": 60, "choices": [30, 40, 90, 60]}, {"seq": [0, 10, 20, 30, 40], "pos": 2, "correct": 20, "choices": [10, 30, 20, 50]}, {"seq": [20, 30, 40, 50, 60], "pos": 1, "correct": 30, "choices": [60, 20, 0, 30]}, {"seq": [0, 10, 20, 30, 40], "pos": 2, "correct": 20, "choices": [20, 40, 0, 50]}, {"seq": [10, 20, 30, 40, 50], "pos": 3, "correct": 40, "choices": [70, 40, 60, 50]}, {"seq": [0, 10, 20, 30, 40], "pos": 2, "correct": 20, "choices": [40, 20, 0, 10]}, {"seq": [20, 30, 40, 50, 60], "pos": 3, "correct": 50, "choices": [40, 50, 30, 80]}, {"seq": [30, 40, 50, 60, 70], "pos": 1, "correct": 40, "choices": [10, 40, 30, 60]}, {"seq": [0, 10, 20, 30, 40], "pos": 1, "correct": 10, "choices": [40, 10, 30, 20]}, {"seq": [0, 10, 20, 30, 40], "pos": 1, "correct": 10, "choices": [40, 0, 10, 30]}, {"seq": [10, 20, 30, 40, 50], "pos": 2, "correct": 30, "choices": [10, 20, 30, 0]}, {"seq": [30, 40, 50, 60, 70], "pos": 1, "correct": 40, "choices": [20, 40, 60, 10]}, {"seq": [50, 60, 70, 80, 90], "pos": 3, "correct": 80, "choices": [60, 80, 70, 50]}, {"seq": [0, 10, 20, 30, 40], "pos": 3, "correct": 30, "choices": [10, 20, 60, 30]}, {"seq": [0, 10, 20, 30, 40], "pos": 1, "correct": 10, "choices": [0, 30, 20, 10]}, {"seq": [20, 30, 40, 50, 60], "pos": 1, "correct": 30, "choices": [60, 30, 0, 20]}, {"seq": [40, 50, 60, 70, 80], "pos": 1, "correct": 50, "choices": [30, 70, 20, 50]}, {"seq": [30, 40, 50, 60, 70], "pos": 3, "correct": 60, "choices": [70, 50, 60, 40]}, {"seq": [60, 70, 80, 90, 100], "pos": 2, "correct": 80, "choices": [50, 70, 60, 80]}, {"seq": [20, 30, 40, 50, 60], "pos": 1, "correct": 30, "choices": [20, 50, 60, 30]}];var current=[],index=0,score=0,locked=false;
-function startExercise(){current=[];var pool=QUESTIONS.slice();for(var i=0;i<25;i++){var p=Math.floor(Math.random()*pool.length);current.push(pool[p]);pool.splice(p,1);}index=0;score=0;showScreen("quiz");showQuestion();}
+var resultSaved=false;
+function startExercise(){
+resultSaved=false;
+  resultSaved=false;current=[];var pool=QUESTIONS.slice();for(var i=0;i<25;i++){var p=Math.floor(Math.random()*pool.length);current.push(pool[p]);pool.splice(p,1);}index=0;score=0;showScreen("quiz");showQuestion();}
 function showQuestion(){var q=current[index];document.getElementById("progress").innerHTML="Vraag "+(index+1)+" van 25";document.getElementById("feedback").innerHTML="";var s=document.getElementById("sequence");s.innerHTML="";for(var i=0;i<q.seq.length;i++){var d=document.createElement("div");d.className="box";d.innerHTML=i===q.pos?"⭐":q.seq[i];if(i===q.pos)d.className="box missing";s.appendChild(d);}for(var j=0;j<4;j++){var b=document.getElementById("a"+j);b.innerHTML=q.choices[j];b.className="answer";}locked=false;}
 function chooseAnswer(n){if(locked)return;locked=true;var q=current[index],correctIndex=-1,buttons=[];for(var i=0;i<4;i++)buttons.push(document.getElementById("a"+i));for(var j=0;j<4;j++){if(q.choices[j]===q.correct)correctIndex=j;buttons[j].className="answer disabled";}if(q.choices[n]===q.correct){buttons[n].className="answer correct disabled";score++;if(score%5===0 && score<25)miniCelebration();document.getElementById("feedback").innerHTML="🎉 Goed gedaan!";setTimeout(nextQuestion,1100);}else{buttons[n].className="answer wrong disabled";buttons[correctIndex].className="answer correct disabled";document.getElementById("feedback").innerHTML="Kijk goed 👀 De goede uitkomst is <strong>"+q.correct+"</strong>.";setTimeout(nextQuestion,3000);}}
 function miniCelebration(){
@@ -25,6 +24,39 @@ function miniCelebration(){
 }
 function nextQuestion(){index++;if(index>=25)finishRound(score);else showQuestion();}
 function showScreen(id){var ids=["welcome","quiz","checkpoint","finished"];for(var i=0;i<ids.length;i++)document.getElementById(ids[i]).className="screen"+(ids[i]===id?" active":"");}
-function finishRound(score){document.getElementById("resultScore").innerHTML=score;if(score===25){document.getElementById("checkpointTitle").innerHTML="PERFECT, NOÉ! 🏆";document.getElementById("compliment").innerHTML="25 van de 25 goed! Jij bent een topper! 🌟";}else if(score>=20){document.getElementById("checkpointTitle").innerHTML="WAUW NOÉ! 🎉";document.getElementById("compliment").innerHTML="Wat knap! Je wordt steeds beter. 💪";}else if(score>=15){document.getElementById("checkpointTitle").innerHTML="GOED BEZIG! 🌟";document.getElementById("compliment").innerHTML="Lekker geoefend! Op naar de volgende ronde. 🚀";}else{document.getElementById("checkpointTitle").innerHTML="KNAP GEDAAN! 💛";document.getElementById("compliment").innerHTML="Elke vraag helpt je om het beter te leren. 🌈";}showScreen("checkpoint");}
+function finishRound(score){document.getElementById("resultScore").innerHTML=score;if(score===25){document.getElementById("checkpointTitle").innerHTML="PERFECT, NOÉ! 🏆";document.getElementById("compliment").innerHTML="25 van de 25 goed! Jij bent een topper! 🌟";}else if(score>=20){document.getElementById("checkpointTitle").innerHTML="WAUW NOÉ! 🎉";document.getElementById("compliment").innerHTML="Wat knap! Je wordt steeds beter. 💪";}else if(score>=15){document.getElementById("checkpointTitle").innerHTML="GOED BEZIG! 🌟";document.getElementById("compliment").innerHTML="Lekker geoefend! Op naar de volgende ronde. 🚀";}else{document.getElementById("checkpointTitle").innerHTML="KNAP GEDAAN! 💛";document.getElementById("compliment").innerHTML="Elke vraag helpt je om het beter te leren. 🌈";}if(!resultSaved){saveExerciseResult("Stappen van 10",25,score);resultSaved=true;}
+showScreen("checkpoint");}
 function goHome(){showScreen("finished");}
+
+function saveExerciseResult(exerciseName, totalQuestions, correctAnswers) {
+  try {
+    var key = "noeOefenResultaten";
+    var data = JSON.parse(localStorage.getItem(key) || "[]");
+    var d = new Date();
+    var date = d.getFullYear() + "-" +
+      String(d.getMonth()+1).padStart(2,"0") + "-" +
+      String(d.getDate()).padStart(2,"0");
+    data.push({
+      date: date,
+      exercise: exerciseName,
+      total: totalQuestions,
+      correct: correctAnswers,
+      percent: Math.round((correctAnswers / totalQuestions) * 100)
+    });
+    localStorage.setItem(key, JSON.stringify(data));
+  } catch (e) {}
+}
+
+
+function saveExerciseResult(exerciseName,totalQuestions,correctAnswers){
+  try{
+    var key="noeOefenResultaten";
+    var data=JSON.parse(localStorage.getItem(key)||"[]");
+    var d=new Date();
+    var date=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    data.push({date:date,exercise:exerciseName,total:totalQuestions,correct:correctAnswers,percent:Math.round(correctAnswers/totalQuestions*100)});
+    localStorage.setItem(key,JSON.stringify(data));
+  }catch(e){}
+}
+
 </script></body></html>

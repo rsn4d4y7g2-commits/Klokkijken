@@ -89,6 +89,7 @@ button{border:0;border-radius:18px;font:inherit;font-weight:800;cursor:pointer;-
 </div></div>
 
 <script>
+var resultSaved=false;
 var QUESTIONS = [{"h": 1, "m": 0, "label": "1 uur", "choices": ["1 uur", "Half 4", "11 uur", "Half 7"]}, {"h": 1, "m": 30, "label": "Half 2", "choices": ["5 uur", "Half 2", "7 uur", "Half 1"]}, {"h": 2, "m": 0, "label": "2 uur", "choices": ["2 uur", "Half 11", "12 uur", "11 uur"]}, {"h": 2, "m": 30, "label": "Half 3", "choices": ["1 uur", "7 uur", "Half 3", "5 uur"]}, {"h": 3, "m": 0, "label": "3 uur", "choices": ["5 uur", "Half 6", "3 uur", "4 uur"]}, {"h": 3, "m": 30, "label": "Half 4", "choices": ["2 uur", "Half 4", "Half 7", "Half 11"]}, {"h": 4, "m": 0, "label": "4 uur", "choices": ["Half 7", "4 uur", "6 uur", "Half 5"]}, {"h": 4, "m": 30, "label": "Half 5", "choices": ["Half 1", "Half 5", "8 uur", "6 uur"]}, {"h": 5, "m": 0, "label": "5 uur", "choices": ["10 uur", "5 uur", "8 uur", "11 uur"]}, {"h": 5, "m": 30, "label": "Half 6", "choices": ["Half 11", "Half 3", "Half 8", "Half 6"]}, {"h": 6, "m": 0, "label": "6 uur", "choices": ["Half 3", "6 uur", "2 uur", "12 uur"]}, {"h": 6, "m": 30, "label": "Half 7", "choices": ["Half 7", "9 uur", "7 uur", "Half 6"]}, {"h": 7, "m": 0, "label": "7 uur", "choices": ["Half 9", "8 uur", "9 uur", "7 uur"]}, {"h": 7, "m": 30, "label": "Half 8", "choices": ["7 uur", "Half 8", "5 uur", "4 uur"]}, {"h": 8, "m": 0, "label": "8 uur", "choices": ["Half 8", "11 uur", "8 uur", "Half 7"]}, {"h": 8, "m": 30, "label": "Half 9", "choices": ["Half 6", "7 uur", "2 uur", "Half 9"]}, {"h": 9, "m": 0, "label": "9 uur", "choices": ["9 uur", "Half 9", "10 uur", "12 uur"]}, {"h": 9, "m": 30, "label": "Half 10", "choices": ["1 uur", "Half 5", "3 uur", "Half 10"]}, {"h": 10, "m": 0, "label": "10 uur", "choices": ["Half 3", "6 uur", "Half 5", "10 uur"]}, {"h": 10, "m": 30, "label": "Half 11", "choices": ["Half 3", "Half 11", "Half 4", "5 uur"]}, {"h": 11, "m": 0, "label": "11 uur", "choices": ["11 uur", "5 uur", "Half 11", "8 uur"]}, {"h": 11, "m": 30, "label": "Half 12", "choices": ["1 uur", "6 uur", "Half 12", "Half 11"]}, {"h": 12, "m": 0, "label": "12 uur", "choices": ["2 uur", "8 uur", "Half 3", "12 uur"]}, {"h": 12, "m": 30, "label": "Half 1", "choices": ["12 uur", "10 uur", "Half 1", "4 uur"]}];
 var BATCH_SIZE = 25;
 var batchQuestions = [];
@@ -104,6 +105,7 @@ function showScreen(id) {
 }
 
 function startBatch() {
+  resultSaved=false;
   batchQuestions = [];
   var pool = QUESTIONS.slice();
 
@@ -199,7 +201,8 @@ function showCheckpoint() {
     title.innerHTML="KNAP GEDAAN, NOÉ! 💛";
     compliment.innerHTML="Oefenen is leren. Op naar de volgende ronde! 🌈";
   }
-  showScreen("checkpoint");
+  if(!resultSaved){saveExerciseResult("Klokkijken",25,batchScore);resultSaved=true;}
+showScreen("checkpoint");
 }
 
 function finishForToday() {
@@ -234,6 +237,38 @@ function drawClock(hour, minute) {
     '<circle cx="135" cy="135" r="9" fill="#243047"/>' +
   '</svg>';
 }
+
+function saveExerciseResult(exerciseName, totalQuestions, correctAnswers) {
+  try {
+    var key = "noeOefenResultaten";
+    var data = JSON.parse(localStorage.getItem(key) || "[]");
+    var d = new Date();
+    var date = d.getFullYear() + "-" +
+      String(d.getMonth()+1).padStart(2,"0") + "-" +
+      String(d.getDate()).padStart(2,"0");
+    data.push({
+      date: date,
+      exercise: exerciseName,
+      total: totalQuestions,
+      correct: correctAnswers,
+      percent: Math.round((correctAnswers / totalQuestions) * 100)
+    });
+    localStorage.setItem(key, JSON.stringify(data));
+  } catch (e) {}
+}
+
+
+function saveExerciseResult(exerciseName,totalQuestions,correctAnswers){
+  try{
+    var key="noeOefenResultaten";
+    var data=JSON.parse(localStorage.getItem(key)||"[]");
+    var d=new Date();
+    var date=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    data.push({date:date,exercise:exerciseName,total:totalQuestions,correct:correctAnswers,percent:Math.round(correctAnswers/totalQuestions*100)});
+    localStorage.setItem(key,JSON.stringify(data));
+  }catch(e){}
+}
+
 </script>
 
 <div id="miniCelebration" class="celebration" style="display:none;">
