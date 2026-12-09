@@ -1,0 +1,315 @@
+
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Noé's Tafellentrainer</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(145deg,#fff8e8,#edf5ff);font-family:Arial,sans-serif;color:#26344c}
+.wrap{max-width:680px;margin:auto;padding:18px 14px 35px}
+.card{background:white;border-radius:26px;padding:22px 17px;box-shadow:0 10px 30px #34446618}
+h1{font-size:29px;margin:5px 0}
+h2{font-size:22px;margin:12px 0}
+p{line-height:1.5}
+.sub{color:#718096;font-size:14px}
+.back{display:inline-block;color:#62718a;text-decoration:none;margin-bottom:16px;font-weight:bold}
+.tables{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:18px 0}
+.tablebtn{border:0;border-radius:13px;background:#edf2f8;padding:13px 3px;font-size:20px;font-weight:bold;color:#34435b;cursor:pointer}
+.tablebtn.active{background:#d9f3e1;color:#207448;outline:2px solid #65bb80}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:18px 0}
+.tab{border:0;border-radius:13px;padding:12px 3px;background:#edf2f8;font-size:13px;font-weight:bold;cursor:pointer;color:#34435b}
+.tab.active{background:#e2edff;color:#2459a3}
+.panel{background:#f7f9fc;border-radius:19px;padding:18px;margin-top:12px}
+.sum{font-size:43px;font-weight:800;margin:20px 0;color:#315d9c}
+input{width:100%;padding:14px;border:2px solid #dce3ed;border-radius:13px;font-size:24px;text-align:center;margin:10px 0}
+button{font-family:inherit}
+.action{border:0;border-radius:14px;background:#477bd0;color:white;font-size:17px;font-weight:bold;padding:14px 20px;cursor:pointer;width:100%;margin-top:9px}
+.action.green{background:#36a36b}
+.action.orange{background:#edaa45;color:#38280d}
+.secondary{background:#e9eef6;color:#34435b}
+.feedback{font-weight:bold;font-size:17px;min-height:27px;margin:12px 0}
+.good{color:#24945c}.bad{color:#d65a54}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.progress{height:12px;background:#e6ebf2;border-radius:20px;overflow:hidden;margin:12px 0}
+.bar{height:100%;background:#53bd80;width:0%;transition:width .3s}
+.answergrid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:15px 0}
+.answer{border:2px solid #dfe6ef;background:white;border-radius:13px;padding:15px;font-size:19px;font-weight:bold;cursor:pointer}
+.answer:disabled{opacity:.7}
+.line{padding:10px;background:white;border-radius:10px;margin:6px 0;font-size:17px}
+.small{font-size:13px;color:#718096}
+.stat{background:#f0f5fb;border-radius:13px;padding:12px;text-align:center;flex:1}
+.stat strong{display:block;font-size:24px;color:#315d9c}
+.hidden{display:none!important}
+.footer{text-align:center;margin-top:20px;font-size:13px;color:#8792a4}
+@media(max-width:390px){.tabs{gap:4px}.tab{font-size:11px}.sum{font-size:37px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="index.html">← Terug naar Noé's oefenplein</a>
+
+<div class="card">
+<div style="font-size:43px">✖️🌈</div>
+<h1>De tafellentrainer!</h1>
+<p class="sub">Oefen, speel en word een echte tafelkampioen! 🏆</p>
+
+<h2>Welke tafel wil je oefenen?</h2>
+<div class="tables" id="tables"></div>
+
+<div class="tabs">
+<button class="tab active" data-mode="leren">📖 Leren</button>
+<button class="tab" data-mode="oefenen">✏️ Oefenen</button>
+<button class="tab" data-mode="spel">🎮 Spel</button>
+<button class="tab" data-mode="toets">🏆 Toets</button>
+</div>
+
+<div id="content"></div>
+
+<div class="panel">
+<h2>⭐ Mijn voortgang</h2>
+<div class="row">
+<div class="stat"><strong id="stars">0</strong><span class="small">Sterren</span></div>
+<div class="stat"><strong id="mastered">0/10</strong><span class="small">Goed in deze tafel</span></div>
+</div>
+<div class="progress"><div class="bar" id="progress"></div></div>
+<p class="small" id="progressText">Blijf oefenen. Je kunt het!</p>
+</div>
+</div>
+<div class="footer">Je kunt het, Noé! Iedere som maakt je slimmer! 💛</div>
+</div>
+
+<script>
+const answers=[2,4,6,8,10,12,14,16,18,20];
+let table=2,mode='leren',current=0,questions=[],score=0,answered=false;
+let stats=JSON.parse(localStorage.getItem('noeTafelStats')||'{}');
+let stars=Number(localStorage.getItem('noeStars')||0);
+
+function save(){
+ localStorage.setItem('noeTafelStats',JSON.stringify(stats));
+ localStorage.setItem('noeStars',stars);
+ updateStats();
+}
+function key(){return 't'+table}
+function data(){
+ if(!stats[key()])stats[key()]={correct:[],wrong:[],attempts:0};
+ return stats[key()];
+}
+function updateStats(){
+ document.getElementById('stars').textContent=stars;
+ const d=data();
+ document.getElementById('mastered').textContent=d.correct.length+'/10';
+ document.getElementById('progress').style.width=(d.correct.length*10)+'%';
+ document.getElementById('progressText').textContent=
+ d.correct.length===10?'Fantastisch! Deze tafel beheers je! 🌟':
+ 'Je hebt '+d.correct.length+' van de 10 sommen goed onder de knie.';
+}
+function drawTables(){
+ document.getElementById('tables').innerHTML=
+ Array.from({length:10},(_,i)=>i+1).map(n=>
+ `<button class="tablebtn ${table===n?'active':''}" onclick="selectTable(${n})">${n}</button>`
+ ).join('');
+}
+function selectTable(n){
+ table=n;drawTables();render();
+}
+function setMode(m){
+ mode=m;
+ document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));
+ render();
+}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+
+function render(){
+ const c=document.getElementById('content');
+ if(mode==='leren')learn(c);
+ if(mode==='oefenen')practiceStart(c);
+ if(mode==='spel')gameStart(c);
+ if(mode==='toets')testStart(c);
+ updateStats();
+}
+
+function learn(c){
+ c.innerHTML=`
+ <h2>📖 Leer de tafel van ${table}</h2>
+ <p>Lees de sommen rustig door. Tel steeds ${table} verder!</p>
+ <div class="panel">
+ ${Array.from({length:10},(_,i)=>`
+ <div class="line">${i+1} × ${table} = <strong>${(i+1)*table}</strong></div>
+ `).join('')}
+ </div>
+ <p class="feedback good">💡 Tip: zeg de antwoorden hardop!</p>
+ <button class="action green" onclick="setMode('oefenen')">Ik wil oefenen! →</button>`;
+}
+
+function makeQuestions(n,random=true){
+ let a=Array.from({length:10},(_,i)=>i+1);
+ if(random)a.sort(()=>Math.random()-.5);
+ return a.slice(0,n);
+}
+
+function practiceStart(c){
+ current=0;score=0;answered=false;
+ questions=makeQuestions(10);
+ practiceQuestion(c);
+}
+function practiceQuestion(c){
+ if(current>=questions.length){finish(c,'oefenen');return}
+ let n=questions[current];
+ c.innerHTML=`
+ <h2>✏️ Oefenen met de tafel van ${table}</h2>
+ <p>Vraag ${current+1} van 10</p>
+ <div class="progress"><div class="bar" style="width:${current*10}%"></div></div>
+ <div class="sum">${n} × ${table} = ?</div>
+ <input id="answer" type="number" inputmode="numeric" placeholder="Jouw antwoord" autocomplete="off">
+ <div class="feedback" id="feedback"></div>
+ <button class="action" onclick="checkPractice()">Controleer antwoord</button>
+ <button class="action secondary" onclick="hint()">💡 Help mij</button>
+ <p class="small">Neem rustig de tijd. Je hoeft niet snel te zijn!</p>`;
+ document.getElementById('answer').addEventListener('keydown',e=>{
+ if(e.key==='Enter')checkPractice();
+ });
+}
+function hint(){
+ const n=questions[current];
+ document.getElementById('feedback').innerHTML=
+ '💡 Denk aan '+(n-1)+' × '+table+' = '+((n-1)*table)+'. Tel er '+table+' bij op!';
+ document.getElementById('feedback').className='feedback';
+}
+function checkPractice(){
+ if(answered)return;
+ const input=document.getElementById('answer');
+ if(input.value.trim()===''){input.focus();return}
+ const n=questions[current],correct=n*table;
+ const f=document.getElementById('feedback');
+ data().attempts++;
+ if(Number(input.value)===correct){
+ score++;stars++;
+ data().correct=Array.from(new Set([...data().correct,n]));
+ data().wrong=data().wrong.filter(x=>x!==n);
+ f.textContent='🎉 Helemaal goed! '+correct+' is het antwoord!';
+ f.className='feedback good';
+ answered=true;save();
+ }else{
+ data().wrong=Array.from(new Set([...data().wrong,n]));
+ f.textContent='Bijna! Het goede antwoord is '+correct+'. Probeer hem straks nog eens!';
+ f.className='feedback bad';
+ answered=true;save();
+ }
+ input.disabled=true;
+ const b=document.querySelector('#content .action');
+ b.textContent='Volgende som →';
+ b.onclick=()=>{current++;answered=false;practiceQuestion(document.getElementById('content'))};
+}
+
+function gameStart(c){
+ current=0;score=0;answered=false;
+ questions=makeQuestions(10);
+ gameQuestion(c);
+}
+function gameQuestion(c){
+ if(current>=10){finish(c,'spel');return}
+ const n=questions[current],correct=n*table;
+ let options=[correct,correct+table,Math.max(0,correct-table),correct+2*table];
+ options=[...new Set(options)];
+ while(options.length<4)options.push(correct+options.length*2+1);
+ options.sort(()=>Math.random()-.5);
+ c.innerHTML=`
+ <h2>🎮 Kies het juiste antwoord!</h2>
+ <p>Vraag ${current+1} van 10</p>
+ <div class="sum">${n} × ${table} = ?</div>
+ <div class="answergrid">
+ ${options.map(v=>`<button class="answer" onclick="choose(${v})">${v}</button>`).join('')}
+ </div>
+ <div class="feedback" id="feedback"></div>
+ <p class="small">Kies het antwoord dat volgens jou goed is.</p>`;
+}
+function choose(v){
+ if(answered)return;
+ answered=true;
+ const n=questions[current],correct=n*table;
+ const f=document.getElementById('feedback');
+ data().attempts++;
+ if(v===correct){
+ score++;stars++;data().correct=Array.from(new Set([...data().correct,n]));
+ data().wrong=data().wrong.filter(x=>x!==n);
+ f.textContent='⭐ Goed gedaan!';f.className='feedback good';
+ }else{
+ data().wrong=Array.from(new Set([...data().wrong,n]));
+ f.textContent='Het antwoord is '+correct+'. Volgende keer lukt het!';
+ f.className='feedback bad';
+ }
+ document.querySelectorAll('.answer').forEach(b=>{
+ b.disabled=true;
+ if(Number(b.textContent)===correct)b.style.borderColor='#36a36b';
+ });
+ save();
+ const next=document.createElement('button');
+ next.className='action';next.textContent='Volgende vraag →';
+ next.onclick=()=>{current++;answered=false;gameQuestion(document.getElementById('content'))};
+ document.getElementById('content').appendChild(next);
+}
+
+function testStart(c){
+ current=0;score=0;answered=false;
+ questions=makeQuestions(10);
+ testQuestion(c);
+}
+function testQuestion(c){
+ if(current>=10){finish(c,'toets');return}
+ const n=questions[current];
+ c.innerHTML=`
+ <h2>🏆 De tafeltoets!</h2>
+ <p>Vraag ${current+1} van 10</p>
+ <div class="progress"><div class="bar" style="width:${current*10}%"></div></div>
+ <div class="sum">${n} × ${table} = ?</div>
+ <input id="answer" type="number" inputmode="numeric" placeholder="Jouw antwoord">
+ <button class="action green" onclick="checkTest()">Antwoord controleren</button>
+ <div id="feedback" class="feedback"></div>
+ <p class="small">Je mag rustig nadenken. Succes!</p>`;
+ document.getElementById('answer').addEventListener('keydown',e=>{
+ if(e.key==='Enter')checkTest();
+ });
+}
+function checkTest(){
+ if(answered)return;
+ const input=document.getElementById('answer');
+ if(input.value.trim()===''){input.focus();return}
+ answered=true;
+ const n=questions[current],correct=n*table;
+ data().attempts++;
+ if(Number(input.value)===correct){
+ score++;stars++;data().correct=Array.from(new Set([...data().correct,n]));
+ data().wrong=data().wrong.filter(x=>x!==n);
+ document.getElementById('feedback').textContent='Goed gedaan! ⭐';
+ document.getElementById('feedback').className='feedback good';
+ }else{
+ data().wrong=Array.from(new Set([...data().wrong,n]));
+ document.getElementById('feedback').textContent='Het juiste antwoord is '+correct;
+ document.getElementById('feedback').className='feedback bad';
+ }
+ save();input.disabled=true;
+ const b=document.querySelector('#content .action');
+ b.textContent='Volgende vraag →';
+ b.onclick=()=>{current++;answered=false;testQuestion(document.getElementById('content'))};
+}
+function finish(c,type){
+ let message=score===10?'GEWELDIG! Alle 10 goed! 🏆':
+ score>=8?'Heel goed gedaan! 🌟':
+ score>=5?'Goed geoefend! Blijf doorgaan! 💪':
+ 'Goed geprobeerd! Oefening baart kunst! 💛';
+ c.innerHTML=`
+ <h2>${type==='toets'?'🏆 Toets afgerond!':'🎉 Goed geoefend!'}</h2>
+ <div class="sum">${score} / 10</div>
+ <h2>${message}</h2>
+ <p>Je hebt ${score} van de 10 vragen goed beantwoord.</p>
+ <button class="action green" onclick="render()">Nog een keer oefenen</button>
+ <button class="action secondary" onclick="setMode('leren')">Bekijk de tafel opnieuw</button>
+ `;
+}
+drawTables();
+render();
+</script>
+</body>
+</html>
